@@ -1,0 +1,38 @@
+# Local demo stack: API + PostgreSQL.
+# Credentials below are throwaway demo values for a local container only —
+# never reuse them anywhere real. The API currently serves from its
+# in-memory store with synthetic seed data; Postgres is provided so the
+# schema/migrations/seed in db/ can be exercised alongside it.
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      AUTH_SECRET: "local-demo-secret-change-me"
+      DATABASE_URL: "postgres://ndis_demo:ndis_demo@db:5432/ndis_demo"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ndis_demo
+      POSTGRES_PASSWORD: ndis_demo
+      POSTGRES_DB: ndis_demo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ndis_demo_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ndis_demo -d ndis_demo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  ndis_demo_data:

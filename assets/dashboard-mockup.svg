@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-label="Dashboard mockup with fictional data">
+  <rect width="1200" height="720" fill="#f4f6f8"/>
+  <rect x="0" y="0" width="1200" height="84" fill="#0b3b4f"/>
+  <text x="50" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff">Plan budget dashboard</text>
+  <text x="860" y="52" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#f4b942">Fictional demo data</text>
+
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <g>
+      <rect x="50" y="120" width="340" height="120" rx="14" fill="#ffffff" stroke="#d7dee6"/>
+      <text x="80" y="160" font-size="16" fill="#52616f">Allocated</text>
+      <text x="80" y="205" font-size="34" font-weight="700" fill="#14213d">A$36,000.00</text>
+      <rect x="430" y="120" width="340" height="120" rx="14" fill="#ffffff" stroke="#d7dee6"/>
+      <text x="460" y="160" font-size="16" fill="#52616f">Spent / committed</text>
+      <text x="460" y="205" font-size="34" font-weight="700" fill="#14213d">A$195.00</text>
+      <rect x="810" y="120" width="340" height="120" rx="14" fill="#ffffff" stroke="#d7dee6"/>
+      <text x="840" y="160" font-size="16" fill="#52616f">Remaining</text>
+      <text x="840" y="205" font-size="34" font-weight="700" fill="#0b6e6e">A$35,805.00</text>
+    </g>
+
+    <rect x="50" y="280" width="1100" height="300" rx="14" fill="#ffffff" stroke="#d7dee6"/>
+    <text x="80" y="330" font-size="21" font-weight="700" fill="#14213d">Budget by category (synthetic categories)</text>
+
+    <text x="80" y="380" font-size="16" fill="#14213d">Synthetic Daily Living Support</text>
+    <text x="900" y="380" font-size="16" fill="#52616f">A$23,805 remaining</text>
+    <rect x="80" y="395" width="1040" height="16" rx="8" fill="#e6ebf0"/>
+    <rect x="80" y="395" width="12" height="16" rx="8" fill="#0b6e6e"/>
+
+    <text x="80" y="460" font-size="16" fill="#14213d">Synthetic Therapy Session</text>
+    <text x="900" y="460" font-size="16" fill="#52616f">A$9,000 remaining</text>
+    <rect x="80" y="475" width="1040" height="16" rx="8" fill="#e6ebf0"/>
+
+    <text x="80" y="540" font-size="16" fill="#14213d">Synthetic Transport</text>
+    <text x="900" y="540" font-size="16" fill="#52616f">A$3,000 remaining</text>
+    <rect x="80" y="555" width="1040" height="16" rx="8" fill="#e6ebf0"/>
+
+    <rect x="50" y="615" width="1100" height="70" rx="14" fill="#e8f4f2" stroke="#0b6e6e"/>
+    <text x="80" y="660" font-size="17" fill="#0b3b4f">Burn-rate forecast: on track · Claim SYN-INV-1001 paid via demo ledger · Audit log up to date</text>
+  </g>
+</svg>

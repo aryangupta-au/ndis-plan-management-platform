@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-label="System architecture diagram">
+  <rect width="1200" height="640" fill="#f4f6f8"/>
+  <text x="60" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213d">Architecture</text>
+  <g font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#14213d">
+    <rect x="60" y="110" width="300" height="130" rx="14" fill="#ffffff" stroke="#0b6e6e" stroke-width="2"/>
+    <text x="85" y="150" font-weight="700" font-size="20">React + TypeScript</text>
+    <text x="85" y="180">Dashboard · budget chart</text>
+    <text x="85" y="205">Claim form · participants</text>
+
+    <rect x="450" y="110" width="320" height="130" rx="14" fill="#ffffff" stroke="#0b3b4f" stroke-width="2"/>
+    <text x="475" y="150" font-weight="700" font-size="20">Node.js API (stdlib)</text>
+    <text x="475" y="180">Router · auth (scrypt + HMAC)</text>
+    <text x="475" y="205">RBAC · validation · OpenAPI</text>
+
+    <rect x="860" y="110" width="280" height="130" rx="14" fill="#ffffff" stroke="#0b6e6e" stroke-width="2"/>
+    <text x="885" y="150" font-weight="700" font-size="20">PostgreSQL</text>
+    <text x="885" y="180">Schema · migrations</text>
+    <text x="885" y="205">Indexes · synthetic seed</text>
+
+    <path d="M360 175 H450" stroke="#0b6e6e" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M770 175 H860" stroke="#0b6e6e" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="378" y="160" font-size="14">REST / JSON</text>
+    <text x="778" y="160" font-size="14">SQL (cents)</text>
+
+    <rect x="60" y="320" width="1080" height="230" rx="14" fill="#ffffff" stroke="#d7dee6" stroke-width="2"/>
+    <text x="85" y="360" font-weight="700" font-size="20">Domain services (src/)</text>
+    <g font-size="16">
+      <text x="85" y="400">participants · providers · plans &amp; budgets · bookings</text>
+      <text x="85" y="432">claims validation: plan dates · budget · duplicates · arithmetic</text>
+      <text x="85" y="464">payments ledger (append-only, idempotent) · reconciliation</text>
+      <text x="85" y="496">burn-rate forecasting · document checklist</text>
+      <text x="85" y="528">audit log (append-only) · notifications · money in AUD cents</text>
+    </g>
+    <path d="M610 240 V320" stroke="#0b3b4f" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <text x="60" y="600" font-size="15" fill="#52616f">Docker + docker-compose for local runs · GitHub Actions CI: tests, frontend typecheck, schema load</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0 0 L8 3 L0 6 Z" fill="#0b6e6e"/>
+    </marker>
+  </defs>
+</svg>

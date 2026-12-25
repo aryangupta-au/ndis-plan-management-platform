@@ -1,0 +1,406 @@
+openapi: 3.0.3
+info:
+  title: NDIS Plan Management Platform (Portfolio Demo)
+  version: 1.0.0
+  description: >
+    Demo API for plan management: participants, plans and category budgets,
+    providers, service bookings, invoice/claim validation, an append-only
+    payments ledger, budget burn-rate forecasting, document checklists,
+    notifications and an audit log.
+
+    All data is synthetic and fictional. Support categories and rates are
+    invented for demonstration and are not real NDIS categories, price
+    limits or claiming rules. Not for real claims. All money amounts are
+    integer AUD cents.
+servers:
+  - url: http://localhost:3000
+    description: Local demo server
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Health check (public)
+      security: []
+      responses:
+        '200': { description: Service is up }
+  /categories:
+    get:
+      summary: List synthetic support categories (public)
+      security: []
+      responses:
+        '200': { description: Synthetic category catalogue }
+  /auth/register:
+    post:
+      summary: Register a demo user
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, role]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                role: { type: string, enum: [participant, provider, plan-manager, admin] }
+                displayName: { type: string }
+      responses:
+        '201': { description: User created }
+        '409': { description: Email already registered }
+  /auth/login:
+    post:
+      summary: Log in and receive a bearer token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: Token and user }
+        '401': { description: Invalid credentials }
+  /participants:
+    post:
+      summary: Create a participant (plan-manager/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ParticipantInput' }
+      responses:
+        '201': { description: Participant created }
+    get:
+      summary: List participants
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Participant list }
+  /participants/{id}:
+    get:
+      summary: Get one participant
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Participant }
+        '404': { description: Not found }
+  /participants/{id}/status:
+    patch:
+      summary: Change participant status
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [active, on-hold, exited] }
+      responses:
+        '200': { description: Updated participant }
+  /participants/{id}/documents:
+    get:
+      summary: Document checklist and completeness for a participant
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Checklist }
+  /providers:
+    post:
+      summary: Create a provider (plan-manager/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [businessName, categories]
+              properties:
+                businessName: { type: string }
+                email: { type: string, format: email }
+                categories:
+                  type: array
+                  items: { type: string }
+                  example: [SYN-DAILY, SYN-COMMUNITY]
+      responses:
+        '201': { description: Provider created }
+    get:
+      summary: List providers
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Provider list }
+  /providers/{id}/status:
+    patch:
+      summary: Activate, suspend or reset a provider
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [pending-verification, active, suspended] }
+      responses:
+        '200': { description: Updated provider }
+  /plans:
+    post:
+      summary: Create a plan with category budgets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, startDate, endDate, budgets]
+              properties:
+                participantId: { type: string }
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                budgets:
+                  type: array
+                  items:
+                    type: object
+                    required: [categoryCode, allocatedCents]
+                    properties:
+                      categoryCode: { type: string, example: SYN-DAILY }
+                      allocatedCents: { type: integer, example: 2400000 }
+      responses:
+        '201': { description: Plan created }
+        '409': { description: Overlapping active plan }
+    get:
+      summary: List plans
+      parameters:
+        - { name: participantId, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Plan list }
+  /plans/{id}/budget:
+    get:
+      summary: Budget position per category (allocated, spent, remaining)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Budget summary }
+  /plans/{id}/forecast:
+    get:
+      summary: Burn-rate forecast per category
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: asOfDate, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200': { description: Forecast with risk flags }
+  /plans/{id}/budgets:
+    post:
+      summary: Add a budget line to a plan
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryCode, allocatedCents]
+              properties:
+                categoryCode: { type: string }
+                allocatedCents: { type: integer }
+      responses:
+        '200': { description: Updated plan }
+  /bookings:
+    post:
+      summary: Create a service booking (double-booking is rejected)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, providerId, categoryCode, serviceDate, units, rateCentsPerUnit]
+              properties:
+                participantId: { type: string }
+                providerId: { type: string }
+                categoryCode: { type: string }
+                serviceDate: { type: string, format: date }
+                startTime: { type: string, example: '09:00' }
+                units: { type: number, example: 3 }
+                rateCentsPerUnit: { type: integer, example: 6500 }
+      responses:
+        '201': { description: Booking created }
+        '409': { description: Provider already booked at that time }
+    get:
+      summary: List bookings
+      responses:
+        '200': { description: Booking list }
+  /bookings/{id}/status:
+    patch:
+      summary: Complete, cancel or mark a booking no-show
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [scheduled, completed, cancelled, no-show] }
+      responses:
+        '200': { description: Updated booking }
+  /claims:
+    post:
+      summary: Submit an invoice/claim for validation
+      description: >
+        Validated against plan dates, category budget, provider category,
+        units x rate arithmetic and duplicates. A claim that fails checks
+        is stored as rejected with reasons and returned with 422.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, providerId, planId, categoryCode, serviceDate, invoiceNumber, units, rateCentsPerUnit, amountCents]
+              properties:
+                participantId: { type: string }
+                providerId: { type: string }
+                planId: { type: string }
+                bookingId: { type: string }
+                categoryCode: { type: string, example: SYN-DAILY }
+                serviceDate: { type: string, format: date }
+                invoiceNumber: { type: string, example: SYN-INV-1001 }
+                units: { type: number, example: 3 }
+                rateCentsPerUnit: { type: integer, example: 6500 }
+                amountCents: { type: integer, example: 19500 }
+      responses:
+        '201': { description: Claim accepted for review }
+        '422': { description: Claim stored as rejected, with rejectionReasons }
+    get:
+      summary: List claims
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: participantId, in: query, schema: { type: string } }
+        - { name: providerId, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Claim list }
+  /claims/{id}/approve:
+    post:
+      summary: Approve a pending claim (budget re-checked)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Approved (or rejected if budget no longer covers it) }
+  /claims/{id}/reject:
+    post:
+      summary: Reject a pending claim with a reason
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        '200': { description: Rejected claim }
+  /claims/{id}/pay:
+    post:
+      summary: Pay an approved claim into the ledger (idempotent)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [idempotencyKey]
+              properties:
+                idempotencyKey: { type: string }
+                method: { type: string, example: bank-transfer }
+      responses:
+        '201': { description: Ledger entry created }
+        '200': { description: Duplicate request — original entry returned }
+        '409': { description: Claim already paid under a different key }
+  /ledger:
+    get:
+      summary: Payments ledger with reconciliation totals
+      responses:
+        '200': { description: Ledger entries and reconciliation }
+  /documents:
+    post:
+      summary: Record a checklist document (metadata only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [participantId, type, fileName]
+              properties:
+                participantId: { type: string }
+                type: { type: string, enum: [service-agreement, plan-copy, consent-form, bank-details-form, identity-check] }
+                fileName: { type: string }
+      responses:
+        '201': { description: Document recorded }
+  /documents/{id}/status:
+    patch:
+      summary: Verify or reject a document
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [pending, received, verified, rejected] }
+      responses:
+        '200': { description: Updated document }
+  /notifications:
+    get:
+      summary: List notifications for a recipient
+      parameters:
+        - { name: recipientId, in: query, schema: { type: string } }
+        - { name: unreadOnly, in: query, schema: { type: string, enum: ['true', 'false'] } }
+      responses:
+        '200': { description: Notifications }
+  /notifications/{id}/read:
+    post:
+      summary: Mark a notification read
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200': { description: Updated notification }
+  /audit:
+    get:
+      summary: Audit log (plan-manager/admin)
+      parameters:
+        - { name: entityType, in: query, schema: { type: string } }
+        - { name: entityId, in: query, schema: { type: string } }
+        - { name: actorId, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Audit entries }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: HMAC-signed demo token from POST /auth/login
+  schemas:
+    ParticipantInput:
+      type: object
+      required: [fullName]
+      properties:
+        fullName: { type: string, example: 'Mia Example (fictional)' }
+        email: { type: string, format: email }
+        phone: { type: string }
+        suburb: { type: string }
+        state: { type: string, enum: [NSW, VIC, QLD, SA, WA, TAS, ACT, NT] }
+        status: { type: string, enum: [active, on-hold, exited] }
